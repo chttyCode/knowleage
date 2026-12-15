@@ -1,0 +1,21 @@
+{"id": "Q00001", "corpus": "DEMO-01", "arm": "T", "status": "ok", "refs": ["review@3#scope", "publish@1#denial"], "violations": []}
+{"id": "Q00001", "corpus": "DEMO-01", "arm": "S", "status": "ok", "refs": ["review@3#scope", "action@2#basis", "publish@1#denial"], "violations": []}
+{"id": "Q00001", "corpus": "DEMO-01", "arm": "H", "status": "ok", "refs": ["action@2#basis"], "violations": []}
+{"id": "Q00002", "corpus": "DEMO-01", "arm": "T", "status": "error", "refs": [], "violations": []}
+{"id": "Q00002", "corpus": "DEMO-01", "arm": "S", "status": "ok", "refs": ["publish@1#denial", "publish@1#params"], "violations": []}
+{"id": "Q00002", "corpus": "DEMO-01", "arm": "H", "status": "ok", "refs": ["publish@1#denial", "publish@1#params"], "violations": []}
+{"id": "Q00003", "corpus": "DEMO-01", "arm": "T", "status": "ok", "refs": ["review@3#scope", "publish@1#denial"], "violations": []}
+{"id": "Q00003", "corpus": "DEMO-01", "arm": "S", "status": "ok", "refs": ["review@3#scope", "publish@1#denial", "action@2#basis"], "violations": []}
+{"id": "Q00003", "corpus": "DEMO-01", "arm": "H", "status": "ok", "refs": ["review@3#scope"], "violations": []}
+{"id": "Q00004", "corpus": "DEMO-01", "arm": "T", "status": "ok", "refs": ["publish@1#denial", "permission@2#time"], "violations": []}
+{"id": "Q00004", "corpus": "DEMO-01", "arm": "S", "status": "ok", "refs": ["publish@1#denial", "permission@2#time"], "violations": []}
+{"id": "Q00004", "corpus": "DEMO-01", "arm": "H", "status": "ok", "refs": ["publish@1#denial", "permission@2#time"], "violations": []}
+{"id": "Q00005", "corpus": "DEMO-01", "arm": "T", "status": "ok", "refs": ["review@3#scope", "publish@1#denial", "release@4#failed"], "violations": []}
+{"id": "Q00005", "corpus": "DEMO-01", "arm": "S", "status": "ok", "refs": ["appeal@2#replaces", "publish@1#denial", "action@2#basis", "release@4#failed"], "violations": []}
+{"id": "Q00005", "corpus": "DEMO-01", "arm": "H", "status": "ok", "refs": ["action@2#basis", "release@4#failed"], "violations": []}
+{"id": "Q00006", "corpus": "DEMO-01", "arm": "T", "status": "ok", "refs": ["action@2#object", "publish@1#denial"], "violations": []}
+{"id": "Q00006", "corpus": "DEMO-01", "arm": "S", "status": "ok", "refs": ["publish@1#denial"], "violations": []}
+{"id": "Q00006", "corpus": "DEMO-01", "arm": "H", "status": "ok", "refs": ["publish@1#denial"], "violations": []}
+{"id": "Q00007", "corpus": "DEMO-01", "arm": "T", "status": "ok", "refs": ["review@3#scope", "publish@1#denial", "other@1#2", "other@1#3", "other@1#4", "policy@5#independent", "action@2#basis"], "violations": []}
+{"id": "Q00007", "corpus": "DEMO-01", "arm": "S", "status": "ok", "refs": ["review@3#scope", "publish@1#denial", "action@2#basis", "policy@5#independent"], "violations": []}
+{"id": "Q00007", "corpus": "DEMO-01", "arm": "H", "status": "ok", "refs": ["review@3#scope"], "violations": []}
