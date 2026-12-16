@@ -1,0 +1,7 @@
+[
+  {"id":"review","rev":3,"owner":"审核","type":"rule","start":"2026-01-01","end":null,"roles":["support","triage"],"status":"published"},
+  {"id":"action","rev":2,"owner":"处置","type":"contract","start":"2026-01-01","end":null,"roles":["support","triage"],"status":"published"},
+  {"id":"policy","rev":5,"owner":"合规","type":"rule","start":"2026-01-01","end":null,"roles":["support"],"status":"published"},
+  {"id":"release","rev":4,"owner":"处置","type":"contract","start":"2026-01-01","end":null,"roles":["support","triage"],"status":"published"},
+  {"id":"permission","rev":2,"owner":"销售","type":"contract","start":"2026-01-01","end":null,"roles":["support","triage"],"status":"published"}
+]

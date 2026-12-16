@@ -1,0 +1,20 @@
+{
+  "incomplete": {
+    "scope_verified": true, "appeal_status": "SUCCESS", "replaced_ids": ["D1"],
+    "denied_action_id": "A9", "basis_ids": ["D1"], "basis_complete": false,
+    "sellable_now": false, "observed_at": "2026-12-16T10:05:00+08:00"
+  },
+  "independent": {
+    "scope_verified": true, "appeal_status": "SUCCESS", "replaced_ids": ["D1"],
+    "denied_action_id": "A9", "basis_ids": ["D1","D2"], "basis_complete": true,
+    "independent_basis_valid": true,
+    "sellable_now": false, "observed_at": "2026-12-16T10:05:00+08:00"
+  },
+  "failed": {
+    "scope_verified": true, "appeal_status": "SUCCESS", "replaced_ids": ["D1"],
+    "denied_action_id": "A9", "basis_ids": ["D1"], "basis_complete": true,
+    "independent_basis_valid": false, "release_eligible": true,
+    "release_action_id": "A9", "release_status": "FAILED",
+    "sellable_now": false, "observed_at": "2026-12-16T10:05:00+08:00"
+  }
+}

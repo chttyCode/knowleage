@@ -1,0 +1,53 @@
+{
+  "id": "appeal_not_restored",
+  "title": "申诉成功未恢复",
+  "binding": {"domain":"商品治理","intent":"原因查询","scenario":"申诉成功未恢复","tools":"fact_Q2"},
+  "status": "example",
+  "boundary": "适用于商品申诉通过后仍不可售的原因查询。仅咨询申诉进度时使用进度场景。所有步骤都只解释同一商品、站点和对应时点。",
+  "checks": [
+    {
+      "id": "scope",
+      "question": "这次申诉通过覆盖了什么？",
+      "fields": ["scope_verified","appeal_status","replaced_ids"],
+      "rule": "核对商品、站点、时间和申诉状态。只对明确被替代的决策继续核查。",
+      "stop": "范围不一致或缺少替代关系时，不能认定当前限制已被撤销。",
+      "evidence": [{"ref":"review@3#scope","quote":"改判只覆盖明确列出的原决策"}]
+    },
+    {
+      "id": "basis",
+      "question": "本次不可售命中了哪个限制？",
+      "fields": ["denied_action_id","basis_ids","basis_complete"],
+      "rule": "从实际拒绝事件定位动作。核实依据集合完整，再与改判范围求交集。",
+      "stop": "没有动作引用或列表不全时保留未知。不要仅凭同一商家、相近时间推断关联。",
+      "evidence": [{"ref":"action@2#basis","quote":"列表未取完、可见范围受限或查询失败时，不能据此排除其他依据"}]
+    },
+    {
+      "id": "independent",
+      "question": "其他依据仍然足以维持本次限制吗？",
+      "fields": ["independent_basis_valid"],
+      "rule": "用决策服务确认剩余依据是否有效且独立生效。已确认独立生效时可说明本次改判未覆盖全部依据。",
+      "stop": "不能仅凭剩余 ID 判断仍有效，无法确认时转决策归属方。",
+      "evidence": [{"ref":"policy@5#independent","quote":"尚有其他决策 ID 不足以得出该结论"}]
+    },
+    {
+      "id": "execution",
+      "question": "若无其他独立依据，是否满足解除条件且实际执行？",
+      "fields": ["release_eligible","release_action_id","release_status"],
+      "rule": "当解除条件满足且任务明确关联同一动作时，FAILED 才支持该次执行失败。NOT_TRIGGERED 需另查触发条件。",
+      "stop": "缺少执行结果或任务关联时，不能推断执行失败。",
+      "evidence": [
+        {"ref":"policy@5#independent","quote":"是否满足全部解除条件，以授权决策服务的判定为准"},
+        {"ref":"release@4#failed","quote":"只有对应任务返回 FAILED 才能确认该次执行失败"}
+      ]
+    },
+    {
+      "id": "current",
+      "question": "当前实际销售权限是什么？",
+      "fields": ["sellable_now","observed_at"],
+      "rule": "将查询时点的可售状态与历史失败原因分别报告。即使中途停止归因，仍可单独报告已验证的当前状态。",
+      "stop": "只凭解除成功不能承诺商品已恢复销售或给出恢复时间。",
+      "evidence": [{"ref":"permission@2#time","quote":"当前能否销售以本次查询的商品和站点可售结果为准"}]
+    }
+  ],
+  "conflicts": []
+}
