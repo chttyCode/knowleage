@@ -1,0 +1,25 @@
+{
+  "sources": {
+    "A": {"project": "demo/review-kb", "ref": "refs/heads/main", "owner": "审核团队", "include_dirs": ["指南"]},
+    "B": {"project": "demo/action-kb", "ref": "refs/heads/main", "owner": "处置团队", "include_dirs": ["docs"]}
+  },
+  "scenarios": ["../wiki-rag/scenario.json"],
+  "topics": {
+    "review@3#scope": {
+      "authority": {"repo":"A", "path":"指南/申诉.md", "heading":"scope 申诉通过的范围"},
+      "references": [{"repo":"B", "path":"docs/联调说明.md", "heading":"申诉成功后的处理"}]
+    },
+    "action@2#basis": {
+      "authority": {"repo":"B", "path":"docs/处置.md", "heading":"basis 限制动作与处置依据"}
+    },
+    "policy@5#independent": {
+      "authority": {"repo":"A", "path":"指南/适用规则.md", "heading":"independent 独立依据与解除条件"}
+    },
+    "release@4#failed": {
+      "authority": {"repo":"B", "path":"docs/解除.md", "heading":"failed 解除任务与执行结果"}
+    },
+    "permission@2#time": {
+      "authority": {"repo":"B", "path":"docs/可售.md", "heading":"time 当前可售与历史拒绝"}
+    }
+  }
+}

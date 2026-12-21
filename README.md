@@ -6,6 +6,7 @@
 
 | 配套文档 | 适用场合 |
 |---|---|
+| [两套 GitLab Markdown 知识库接入与维护](doc/gitlab-kb/README.md) | 保留两团队原库，按知识点确定主依据和交叉参考，演练改动复核及客服 Agent 取证 |
 | [LLM Wiki 与 RAG 建设方案](doc/LLM-Wiki与RAG建设方案.md) | 沿用现有意图分支和 `fact_Q2`，从团队原文生成场景页、检索依据并回放模拟工单 |
 | [工单意图识别](doc/企业客服工单意图识别方案.md) · [SIT 工单测评](doc/SIT工单知识库测评方案.md) | 了解意图和场景的关系，验证检索证据是否齐全 |
 | [试点实施方案](docs/pilot-implementation.md) | 启动联合评审、分派任务、验证首个场景和执行 A/B/C 对照实验 |

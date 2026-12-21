@@ -1,0 +1,19 @@
+# 复制到内网私有项目后调整。只在受保护默认分支检查，不创建 MR、不发布、不上传构建产物。
+# 专用 Runner 已安装 Python 3.9+、Git，并配置两个源项目的只读 Git 身份。
+check_support_kb:
+  stage: test
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && ($CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "push")'
+  variables:
+    GIT_TERMINAL_PROMPT: "0"
+  script:
+    - |
+      set -eu
+      umask 077
+      work="$(mktemp -d)"
+      trap 'rm -rf -- "$work"' EXIT
+      git clone --quiet --no-checkout --single-branch --depth 1 --branch "$KB_BRANCH_A" -- "$KB_URL_A" "$work/A"
+      git clone --quiet --no-checkout --single-branch --depth 1 --branch "$KB_BRANCH_B" -- "$KB_URL_B" "$work/B"
+      set -- --config config/sources.json --repo-a "$work/A" --repo-b "$work/B" --approved config/approved.json
+      python3 -B doc/gitlab-kb/kb.py plan "$@" --out "$work/candidate.json"
+      python3 -B doc/gitlab-kb/kb.py build "$@" --out "$work/preview"
