@@ -1,5 +1,5 @@
-# 复制到内网私有项目后调整。只在受保护默认分支检查，不创建 MR、不发布、不上传构建产物。
-# 专用 Runner 已安装 Python 3.9+、Git，并配置两个源项目的只读 Git 身份。
+# 合入已有 A 库的 CI，沿用原流水线阶段。只检查，不发布。
+# A 的 ref 为 HEAD。Runner 仅需额外配置 B 的只读 Git 身份。
 check_support_kb:
   stage: test
   rules:
@@ -12,8 +12,8 @@ check_support_kb:
       umask 077
       work="$(mktemp -d)"
       trap 'rm -rf -- "$work"' EXIT
-      git clone --quiet --no-checkout --single-branch --depth 1 --branch "$KB_BRANCH_A" -- "$KB_URL_A" "$work/A"
+      test "$(git rev-parse HEAD)" = "$CI_COMMIT_SHA"
       git clone --quiet --no-checkout --single-branch --depth 1 --branch "$KB_BRANCH_B" -- "$KB_URL_B" "$work/B"
-      set -- --config config/sources.json --repo-a "$work/A" --repo-b "$work/B" --approved config/approved.json
-      python3 -B doc/gitlab-kb/kb.py plan "$@" --out "$work/candidate.json"
-      python3 -B doc/gitlab-kb/kb.py build "$@" --out "$work/preview"
+      set -- --config governance/config/sources.json --repo-a . --repo-b "$work/B" --approved governance/config/approved.json
+      python3 -B governance/tools/kb.py plan "$@" --out "$work/candidate.json"
+      python3 -B governance/tools/kb.py build "$@" --out "$work/preview"

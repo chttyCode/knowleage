@@ -103,6 +103,19 @@ class TwoRepoTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.snapshot()
 
+    def test_existing_a_hosts_config_without_indexing_governance(self):
+        a = self.repos["A"]
+        intake = a/"governance/intake"
+        intake.mkdir(parents=True)
+        (intake/"GOV-42.md").write_text("待审核的候选结论", encoding="utf-8")
+        commit(a, "新增草稿")
+        self.config["sources"]["A"]["include_dirs"].append("governance")
+        self.assertTrue(kb.changes(self.snapshot(), self.lock)["ready"])
+        self.config["topics"]["review@3#scope"]["authority"] = {
+            "repo":"A", "path":"governance/intake/GOV-42.md"}
+        with self.assertRaisesRegex(ValueError, "授权范围"):
+            self.snapshot()
+
     def test_markdown_sections(self):
         md = "# 章\n## 条件\n规则\n~~~\n## 条件\n~~~\n### 例外\n例外文字\n## 其他\n不应包含"
         body, start, end = kb.section(md, "条件")

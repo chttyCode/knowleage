@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""部署在已有业务仓库的 GitLab server hook。仅发出信号，不运行模型和推送。"""
+import os
+from pathlib import Path
+import re
+import sys
+
+
+def notify():
+    project = os.environ["GL_REPOSITORY"]
+    if not re.fullmatch(r"project-[0-9]+", project):
+        raise ValueError("invalid project")
+    branch = os.environ.get("KB_BRANCH", "main")
+    queue = Path(os.environ.get("KB_QUEUE", "/var/spool/kb-events"))
+    for line in sys.stdin:
+        old, new, ref = line.split()
+        if ref != "refs/heads/" + branch or not new.strip("0"):
+            continue
+        if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", new):
+            raise ValueError("invalid revision")
+        # 每个目标提交一个空文件。后台按已处理位置拉取真实历史。
+        (queue / (project + "." + new + ".pending")).touch(mode=0o640)
+
+
+if __name__ == "__main__":
+    try:
+        notify()
+    except (KeyError, OSError, ValueError):
+        print("知识更新信号写入失败，请检查队列并执行对账。", file=sys.stderr)
+        sys.exit(1)

@@ -1,0 +1,13 @@
+{
+  "project": "project-123",
+  "source": "git@gitlab.example.invalid:business/review-service.git",
+  "branch": "main",
+  "baseline": "替换为存量盘点对应的完整业务提交号",
+  "destination": "git@gitlab.example.invalid:teams/review-kb.git",
+  "target_branch": "main",
+  "areas": {
+    "src/appeal/": {"name": "申诉改判", "check": "核对改判范围、替代关系和未覆盖的原决策", "topics": ["review@3#scope"]},
+    "src/policy/": {"name": "独立依据", "check": "核对独立生效的条件和例外", "topics": ["policy@5#independent"]},
+    "tests/": {"name": "回归测试", "check": "补充成立案例、反例和缺证样例", "topics": []}
+  }
+}

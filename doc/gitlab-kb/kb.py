@@ -75,7 +75,7 @@ def scan(sources, roots):
         root = roots[alias]
         top = git(root, "rev-parse", "--show-toplevel").strip()
         require(Path(top).resolve() == Path(root).resolve(), "需指定普通 Git 克隆的根目录")
-        require(src["ref"].startswith("refs/"), "请使用完整 Git ref")
+        require(src["ref"] == "HEAD" or src["ref"].startswith("refs/"), "请使用 HEAD 或完整 Git ref")
         dirs = src["include_dirs"]
         require(isinstance(dirs, list) and dirs and all(d and not d.startswith("/")
                 and ".." not in PurePosixPath(d).parts and str(PurePosixPath(d)) == d for d in dirs),
@@ -89,6 +89,9 @@ def scan(sources, roots):
                 continue
             meta, filename = entry.split("\t", 1)
             mode, kind, blob = meta.split()
+            # 仅按引用读取场景配置。需求草稿、归档、审核记录均不能作为客服证据。
+            if filename.startswith("governance/"):
+                continue
             if kind == "blob" and mode in ("100644","100755") and filename.lower().endswith(".md"):
                 files[alias][filename] = blob
     return {"commits":commits, "files":files}

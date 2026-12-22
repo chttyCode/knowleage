@@ -1,6 +1,6 @@
 {
   "sources": {
-    "A": {"project": "demo/review-kb", "ref": "refs/heads/main", "owner": "审核团队", "include_dirs": ["指南"]},
+    "A": {"project": "demo/review-kb", "ref": "HEAD", "owner": "审核团队", "include_dirs": ["指南"]},
     "B": {"project": "demo/action-kb", "ref": "refs/heads/main", "owner": "处置团队", "include_dirs": ["docs"]}
   },
   "scenarios": ["../wiki-rag/scenario.json"],

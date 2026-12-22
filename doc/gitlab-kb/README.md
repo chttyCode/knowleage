@@ -1,8 +1,10 @@
-# 两个 GitLab Markdown 库如何共同维护客服 Agent 知识库
+# 在现有两个 GitLab 知识库内维护客服 Agent 知识
 
-**建议保留 A、B 两个团队的文档库，在公司内网设一个客服知识配置目录，用一套知识服务供 Agent 读取。** 团队照常在原库修改 Markdown。客服侧只维护哪些知识可以用、同一知识点由谁定义、场景要查哪些依据、什么时候需要停止判断。全文索引、向量索引和发布包可以从原文与配置重建。
+2026-12-22 · [更新与审核制度](governance.md) · [业务仓库 Git hook 和自动推送](requirements/README.md) · [知识评审模板](knowledge-review.md)
 
-当前确认的条件是两个普通 Git 仓库按团队或业务系统分工，文档有交叉。现有 Agent 已按意图进入预定义工具分支，`fact_Q2` 是聚合查询工具。以下用 A 负责审核、B 负责处置演示，实际职责按两库的发布权登记。没有读取公司原文，也不要求改造两库目录。
+**只使用已有知识库 A、B 和已有业务仓库。A 库新增一个 `governance/` 目录，托管跨库映射和客服场景。B 库继续维护本团队的原文。** 团队照常在原库修改 Markdown。客服侧只维护哪些知识可以用、同一知识点由谁定义、场景要查哪些依据、什么时候需要停止判断。全文索引、向量索引和发布包可以从原文与配置重建。
+
+当前确认的条件是两个普通 Git 仓库按团队或业务系统分工，文档有交叉。现有 Agent 已按意图进入预定义工具分支，`fact_Q2` 是聚合查询工具。以下用 A 负责审核、B 负责处置演示，实际职责按两库的发布权登记。没有读取公司原文，原有业务文档无需搬迁。
 
 [双库配置样例](sources.example.json) · [本地回放](example.py) · [构建工具](kb.py) · [GitLab CI 检查示例](gitlab-ci.example.yml) · [Wiki 与 RAG 细节](../LLM-Wiki与RAG建设方案.md)
 
@@ -10,9 +12,14 @@
 
 ```mermaid
 flowchart TB
+    M["现有业务代码仓库"] --> N["post-receive 触发需求汇总"]
+    N --> O["按责任团队推到 A 或 B 的草稿分支"]
+    O --> P["业务负责人审核，更新原有规则和反例"]
+    P --> A
+    P --> B
     A["团队 A · 原始 Markdown"] --> D["只读同步，固定 A 和 B 的提交"]
     B["团队 B · 原始 Markdown"] --> D
-    C["客服侧 Git 配置 · 目录范围、责任表、场景卡"] --> E
+    C["A 内 governance 目录 · 责任表、场景卡"] --> E
     D --> E["按知识点对照变更，列出受影响的场景"]
     E --> F{"依据和权限是否仍有效"}
     F -->|变化或冲突| G["暂停受影响内容，生成差异并提请复核"]
@@ -28,11 +35,11 @@ flowchart TB
 | 在哪里维护 | 负责人 | 应维护什么 |
 |---|---|---|
 | 源库 A、B | 对应系统负责人 | 各自权威的业务规则、接口契约、状态定义、例外。发现错误先改原文 |
-| 内网客服配置目录 | 客服知识负责人、工具维护方 | 两库接入路径、知识点主依据、参考来源、别名、工具字段映射、场景检查顺序与禁止结论 |
+| 已有 A 库的 `governance/` | 客服知识负责人、工具维护方 | 两库接入路径、知识点主依据、参考来源、别名、工具字段映射、场景检查顺序与禁止结论 |
 | 构建与检索服务 | 知识平台 | 同步、权限、版本、索引、引用校验、变更通知、发布回退和评测 |
 | 客服与测试 | 一线客服、测试负责人 | 典型问法、容易混淆的反例、失败反馈和需要人工转交的边界 |
 
-配置目录可以放在现有 Agent 的私有仓库。若两团队要共同审批、发布周期独立，单建私有项目 `support-agent-kb` 更方便。两种部署都只保留一份配置。**当前 GitHub 项目是公开的，只存通用模板和虚构例子。内网项目地址、原文、工单、鉴权信息、索引和真实评审产物不要提交到这里。**
+A 代表两库中适合承载跨团队目录、具备相应授权的一方。A 的协调职责不改变各系统的规则发布权。B 受限的原文和摘要不复制到 A，跨库材料须先确认授权，必要时仅登记允许共享的标识并在运行时鉴权取证。**当前 GitHub 项目是公开的，只存通用模板和虚构例子。内网项目地址、原文、工单、鉴权信息、索引和真实评审产物不要提交到这里。**
 
 ## 2. 先解决交叉内容由谁说了算
 
@@ -55,20 +62,25 @@ flowchart TB
 
 试点只需一张映射表和场景卡。对有交叉含义的字段记录“来源系统、对象、关联字段、允许推断、反例”。这就能开始做轻量语义建模。等回放显示大量失败确实来自关系检索不足，再比较图检索的增益。
 
-## 3. 客服配置仓库具体存什么
+## 3. 现有两库如何摆放文件
 
 ```text
-support-agent-kb/
-├── config/
-│   ├── sources.json         # 目录范围、主依据与参考来源
-│   └── approved.json        # 通过 MR 复核的来源与场景摘要
-├── scenarios/
-│   └── appeal_not_restored.json
-├── doc/gitlab-kb/kb.py     # 只读构建工具
-└── .gitlab-ci.yml          # 内网流水线
+已有知识库 A/
+├── 指南/                    # 原有规则与说明，原地修订
+├── governance/
+│   ├── config/
+│   │   ├── sources.json     # 指向本库和 B 库
+│   │   └── approved.json    # 复核通过的来源与场景摘要
+│   ├── scenarios/           # 已有 Agent 场景与证据映射
+│   ├── intake/              # 需求草稿和处置记录，排除出客服索引
+│   └── tools/kb.py          # 复用本目录工具
+└── .gitlab-ci.yml           # 现有流水线追加校验任务
+已有知识库 B/
+├── docs/                    # 该系统的规则与说明，原地修订
+└── governance/intake/       # 仅接收 B 负责的需求
 ```
 
-文件索引和运行时原文放在受控存储中。团队无需把所有 Markdown 加上标签。平台可以从目录推断默认团队、从标题提取候选章节，关键知识点在配置库单独登记。下面是 [sources.example.json](sources.example.json) 的一段。
+文件索引和运行时原文放在受控存储中。团队无需把所有 Markdown 加上标签。平台可以从目录推断默认团队、从标题提取候选章节，关键知识点在 A 的配置目录登记。下面是 [sources.example.json](sources.example.json) 的一段。
 
 ```json
 {
@@ -88,7 +100,7 @@ support-agent-kb/
 ### 首次接入
 
 1. 两团队圈定允许同步的 Markdown 目录、受众和分支。先核实原库是否允许生成摘要、长期存储及供客服使用。配置 `include_dirs` 只限定构建范围，Git 仓库读取凭据可能能访问全库。
-2. 在公司受控 Runner 上只读克隆两个库。用 `inventory` 生成文件和版本清单，按目录或业务词聚类，选出首个场景涉及的章节。用相同 blob 识别完全相同的文件，近似段落可用语义召回列为候选，业务负责人确认主依据。
+2. 在公司受控 Runner 上使用 A 的当前提交和 B 的只读克隆。用 `inventory` 生成文件和版本清单，按目录或业务词聚类，选出首个场景涉及的章节。用相同 blob 识别完全相同的文件，近似段落可用语义召回列为候选，业务负责人确认主依据。
 3. 在内网模型中用[分章节抽取与场景综合提示词](../LLM-Wiki与RAG建设方案.md)生成草稿。输入仅含允许处理的章节、现有意图定义、工具契约和脱敏问法。每个结论附原文短句及引用，站点、前置条件和例外一同保留。
 4. 通过 Merge Request（MR）确认主依据、检查顺序、停止条件和候选锁文件。两库交界处的推断由两端负责人复核。构建机重新校验源文件和批准记录，再生成同版本的 Wiki 场景记录和 RAG 原文。
 5. 在客服内部辅助模式试用。每次回答能说明依据、个案事实和缺失项。没有已批准的对客口径时只生成内部建议。
@@ -120,11 +132,11 @@ support-agent-kb/
 
 ## 5. GitLab 如何自动同步
 
-首轮无需修改两个源库的流水线。建议在客服私有配置项目的受保护分支跑[定时检查](https://docs.gitlab.com/ci/pipelines/schedules/)，例如每小时一次，实际频率按知识时效要求定。定时流水线的权限与创建者有关，安排持续有人负责的内部身份。后续可让两库的 [Push 事件](https://docs.gitlab.com/user/project/integrations/webhook_events/)触发同一任务，保留定期全量对账，避免漏事件。每次从指定分支重新获取当前提交，忽略旧事件携带的过期状态。
+在 A 库原有流水线追加检查任务，B 无需增加构建任务。在 A 的受保护默认分支跑[定时检查](https://docs.gitlab.com/ci/pipelines/schedules/)，例如每小时一次，实际频率按知识时效要求定。定时流水线的权限与创建者有关，安排持续有人负责的内部身份。后续可让两库的 [Push 事件](https://docs.gitlab.com/user/project/integrations/webhook_events/)触发同一任务，保留定期全量对账，避免漏事件。每次从指定分支重新获取当前提交，忽略旧事件携带的过期状态。
 
 - 服务账号只需读取源库。可按源项目配置 [read_repository 部署令牌](https://docs.gitlab.com/user/project/deploy_tokens/) 或只读部署密钥。若使用 [CI_JOB_TOKEN](https://docs.gitlab.com/ci/jobs/ci_job_token/)，核对两个源库的跨项目允许名单和触发者权限。凭据由内网凭据管理设施提供，禁止放在配置、URL 或脚本输出中。
-- [流水线示例](gitlab-ci.example.yml)假设专用 Runner 已有只读 Git 身份和主机校验配置。设置无凭据的 `KB_URL_A`、`KB_URL_B` 与分支短名 `KB_BRANCH_A`、`KB_BRANCH_B`。配置的 `ref` 要与克隆分支一致，`project` 要与实际来源核对。使用受保护配置和可信 Runner，避免在任意分支上执行能读取两库的任务。
-- 示例只做检查。若批准记录落后，检查失败并打印影响范围。第一阶段由人整理 MR。后续可让机器人只向配置库提出候选 MR，附原文差异和反例，不自动审批、不回写源库。
+- [流水线示例](gitlab-ci.example.yml)假设专用 Runner 已有 B 库只读 Git 身份和主机校验配置。A 直接使用当前流水线检出的提交，来源 `ref` 填 `HEAD`，保证规则、配置和场景来自同一提交。设置无凭据的 `KB_URL_B` 和分支短名 `KB_BRANCH_B`。B 的 `ref` 与克隆分支一致，`project` 要与实际来源核对。使用受保护配置和可信 Runner，避免在任意分支上执行能读取两库的任务。
+- 示例只做检查。若批准记录落后，检查失败并打印影响范围。业务需求的自动推送由[业务仓库 hook 和后台任务](requirements/README.md)单独负责，仅写所属库的草稿分支。变更原文、更新 A 中的场景与批准记录均须经 MR 审核。
 
 **上线时补充的保证**。构建和发布分离，发布前确认 A、B 版本和配置版本仍然匹配，旧任务不得覆盖新版本。将卡片、索引和权限版本绑定同一发布号，全部完成后再原子切换。权限丢失、原文下架、规则冲突或过期时，独立的在线禁用清单应先阻断受影响知识，再等待重建。仅有 CI 失败不足以撤销已经在线的旧版本。普通构建故障可以沿用仍有效且有权限的上个版本。回退不能绕过撤权。
 
@@ -151,23 +163,23 @@ python3 -B -m unittest discover -s doc/gitlab-kb -p 'test_*.py' -v
 
 ### 在内网使用自己的普通 Git 克隆
 
-以下是私有项目的命令模板。两个输入目录必须是已获取目标分支的独立 Git 工作树。用 [sources.example.json](sources.example.json) 起草 `config/sources.json`，将 `scenarios` 改为相对配置文件的路径，如 `../scenarios/appeal_not_restored.json`。配置 `project`、`ref`、`owner`、`include_dirs` 即可先盘点。只读本地克隆时需先更新引用，长期克隆可用 `refs/remotes/origin/main`。两个仓库的分支可分别配置。
+以下命令在已有内网 A 库根目录运行。两个输入目录必须是已获取目标分支的独立 Git 工作树。用 [sources.example.json](sources.example.json) 起草 `governance/config/sources.json`，将 `scenarios` 改为相对配置文件的路径，如 `../scenarios/appeal_not_restored.json`。配置 `project`、`ref`、`owner`、`include_dirs` 即可先盘点。只读本地克隆时需先更新引用，长期克隆可用 `refs/remotes/origin/main`。两个仓库的分支可分别配置。
 
 ```bash
 work="$(mktemp -d)"
-set -- --config config/sources.json --repo-a /intranet/kb-a --repo-b /intranet/kb-b
+set -- --config governance/config/sources.json --repo-a . --repo-b /intranet/kb-b
 
 # 查看授权目录内的 Markdown 清单，仅列 Git 路径和版本
-python3 -B doc/gitlab-kb/kb.py inventory "$@" --out "$work/files.json"
+python3 -B governance/tools/kb.py inventory "$@" --out "$work/files.json"
 
 # 登记知识点与场景后，首次生成待评审锁文件
-python3 -B doc/gitlab-kb/kb.py plan "$@" --out "$work/candidate.json"
+python3 -B governance/tools/kb.py plan "$@" --out "$work/candidate.json"
 
-# 在 MR 核对原文、场景卡和候选锁。审核合并为 config/approved.json 后再执行
-python3 -B doc/gitlab-kb/kb.py build "$@" --approved config/approved.json --out "$work/preview"
+# 在 MR 核对原文、场景卡和候选锁。审核合并为 governance/config/approved.json 后再执行
+python3 -B governance/tools/kb.py build "$@" --approved governance/config/approved.json --out "$work/preview"
 
 # 后续更新源库后，查看变更涉及的知识点和场景步骤
-python3 -B doc/gitlab-kb/kb.py plan "$@" --approved config/approved.json --out "$work/next.json"
+python3 -B governance/tools/kb.py plan "$@" --approved governance/config/approved.json --out "$work/next.json"
 ```
 
 | 产物 | 后续用途 |
@@ -176,7 +188,7 @@ python3 -B doc/gitlab-kb/kb.py plan "$@" --approved config/approved.json --out "
 | `evidence.jsonl` | 交给内网 RAG 构建器的原文章节，带仓库、路径、行号和不可变提交引用 |
 | `manifest.json` | 记录两库提交、锁摘要、发布候选 ID、知识点到场景步骤的反向依赖 |
 
-缺省按唯一的 Markdown 标题精确匹配，保留下级章节。省略 `heading` 代表明确允许整份文件。当前解析器仅处理常见 ATX 标题和围栏代码，表格或规则例外横跨多个章节时需把相关内容一起映射。锁按文件粒度检测变动，文件内其他小节变化也会要求复核。
+缺省按唯一的 Markdown 标题精确匹配，保留下级章节。省略 `heading` 代表明确允许整份文件。当前解析器仅处理常见 ATX 标题和围栏代码，表格或规则例外横跨多个章节时需把相关内容一起映射。锁按文件粒度检测变动，文件内其他小节变化也会要求复核。两库根目录下的 `governance/` 不参与原文扫描。当前样例要求场景卡包含摘句，B 未授权共享摘句时先标记缺口，待接入权限受控的取证方式后再启用该步骤。
 
 **边界**。该工具仅生成内网评审预览，`example` 是演示状态，生产必须另行强制批准状态、身份与权限、生效范围和工具字段契约。配置中的项目名称为人工登记，需在 CI 校验真实来源。脚本不负责接入 GitLab API、自动识别语义冲突、训练模型、构建向量库或切换线上服务。GitLab CI 样例需在内网 Runner 验证。
 
