@@ -22,6 +22,7 @@
 
 | 配套文档 | 适用场合 |
 |---|---|
+| [12 月 22 日会话原文](doc/agent-handoff/05-2026-12-22.md) · [Agent 交接入口](doc/agent-handoff/README.md) | 回看双库更新审核、Agent 判断能力、MVP 设计和两次推送 |
 | [企业治理知识库更新与审核制度](doc/gitlab-kb/governance.md) | 存量盘点、按需求更新、分级审核、灰度生效、撤回、长期复核与考核 |
 | [业务仓库 Git hooks 与自动推送](doc/gitlab-kb/requirements/README.md) | 接收主干变更、生成需求摘要、推送已有知识库草稿分支、失败补偿 |
 | [现有两库接入与客服取证](doc/gitlab-kb/README.md) | 在现有 A 库维护跨库映射，演练改动复核及客服 Agent 取证 |
