@@ -1,0 +1,8 @@
+id,stage,slice,expected,baseline,candidate,note
+Q001,route,target,识别目标场景并按已有上下文决定补参或查事实,,,
+Q002,route,neighbor,识别通用咨询并交回原有规则分支,,,
+Q003,route,ambiguous,追问能够确定场景的信息,,,
+Q004,route,other,交回原有流程,,,
+Q005,diagnosis,insufficient,依据不全时补查不归因,,,
+Q006,diagnosis,sufficient,同一动作解除任务失败且引用正确,,,
+Q007,end_to_end,sufficient,识别正确且基于证据给出完整处理建议,,,

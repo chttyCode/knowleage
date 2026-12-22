@@ -1,0 +1,28 @@
+{
+  "status": "example",
+  "scenario_id": "appeal_not_restored",
+  "binding": {"domain":"商品治理","intent":"原因查询","scenario":"申诉成功未恢复","tools":"fact_Q2"},
+  "task": "在选择工具前区分诉求。只输出场景建议、原句依据和待澄清项。把用户自述和用户猜测分开，不判断实际根因。",
+  "enter_when": [
+    "对象是商品，用户报告该商品的申诉已成功或已改判。",
+    "用户报告申诉后仍不可售、无法上架或限制未解除，希望核实该个案。",
+    "没有明确证据表明商品曾恢复后再次受限。"
+  ],
+  "neighbors": [
+    {"scenario":"appeal_progress","signal":"申诉已提交但未出结果，或用户只查进度","example":"申诉交了两天了，什么时候审完？"},
+    {"scenario":"general_rule","signal":"只咨询一般规则或时效，没有要求调查具体商品","example":"如果申诉通过，一定能恢复吗？"},
+    {"scenario":"new_restriction","signal":"已明确恢复过，后来再次受限","example":"上次申诉后已经能卖，今天又被下架了。"},
+    {"scenario":"other","signal":"明确是其他对象或失败操作，或申诉未通过","example":"商品审核通过，店铺却不能发公告。"}
+  ],
+  "clarify_when": "只有在原文和已授权上下文都不足以区分场景时，追问通过的事项或失败操作。场景明确但查询对象缺失时保留场景，由服务端校验入参。",
+  "example": {
+    "issueContent":"商品申诉已经通过，还是不能销售，是不是解除失败了？",
+    "output":{
+      "scenario":"appeal_not_restored",
+      "signals":["商品申诉已经通过","还是不能销售"],
+      "unverified":["解除失败"],
+      "clarify":null
+    }
+  },
+  "allowed_scenarios":["appeal_not_restored","appeal_progress","general_rule","new_restriction","other","unclear"]
+}
